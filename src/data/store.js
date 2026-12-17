@@ -1,6 +1,6 @@
 export const transactions = [
-    { id: 1, description: "Salary", amount: 2500.0, type: "income", category: "Work", date: "2026-12-01" },
-    { id: 2, description: "Rent", amount: 800.0, type: "expense", category: "Housing", date: "2026-12-02" },
+    { _id: 1, description: "Salary", amount: 2500.0, type: "income", category: "Work", date: "2026-12-01" },
+    { _id: 2, description: "Rent", amount: 800.0, type: "expense", category: "Housing", date: "2026-12-02" },
     { id: 3, description: "Groceries", amount: 64.35, type: "expense", category: "Food", date: "2026-12-03" },
     { id: 4, description: "Freelance project", amount: 450.0, type: "income", category: "Work", date: "2026-12-05" },
     { id: 5, description: "Electricity bill", amount: 42.8, type: "expense", category: "Utilities", date: "2026-12-06" },

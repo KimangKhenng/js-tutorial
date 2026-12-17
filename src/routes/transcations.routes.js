@@ -1,7 +1,7 @@
 import express from 'express'
-import { createTransaction, getAllTransactions, getTransactionById } from '../controller/transcations.controller.js'
-import { validateCreateTranscation } from '../middleware/schema.validate.js'
-import { handleValidation } from '../middleware/index.js'
+import { createTransaction, getAllTransactions, getTransactionById } from '../controllers/transcations.controller.js'
+import { validateCreateTranscation } from '../middlewares/schema.validate.js'
+import { handleValidation } from '../middlewares/index.js'
 
 const transcationRouter = express.Router()
 
