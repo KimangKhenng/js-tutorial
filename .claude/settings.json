@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": ["Edit(./.env)", "Bash(git commit *--no-verify*)", "Bash(git push *--no-verify*)"],
+    "ask": ["Bash(pnpm seed *--reset*)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-and-lint.mjs\"",
+            "timeout": 60,
+            "statusMessage": "Formatting and linting..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-before-stop.mjs\"",
+            "timeout": 600,
+            "statusMessage": "Running pnpm check..."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+components:
+  schemas:
+    Transaction:
+      allOf:
+        - type: object
+          required: [_id, description, amount, type, categoryId]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            description:
+              type: string
+              example: Lunch
+            amount:
+              type: number
+              example: 12
+            type:
+              type: string
+              enum: [income, expense]
+              example: expense
+            categoryId:
+              $ref: '#/components/schemas/ObjectId'
+        - $ref: '#/components/schemas/Timestamps'
+    TransactionCreate:
+      type: object
+      required: [description, amount, type, categoryId]
+      properties:
+        description:
+          type: string
+          minLength: 1
+          example: Lunch
+        amount:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+          example: 12
+        type:
+          type: string
+          enum: [income, expense]
+          example: expense
+        categoryId:
+          allOf:
+            - $ref: '#/components/schemas/ObjectId'
+          description: Must be the id of an existing category
+    TransactionUpdate:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 1
+          example: Dinner
+        amount:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+          example: 20
+        type:
+          type: string
+          enum: [income, expense]
+        categoryId:
+          allOf:
+            - $ref: '#/components/schemas/ObjectId'
+          description: Must be the id of an existing category

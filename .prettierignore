@@ -1,0 +1,6 @@
+node_modules
+coverage
+pnpm-lock.yaml
+# Exported API files, not written by hand
+docs/openapi.json
+docs/postman_collection.json

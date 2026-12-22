@@ -1,0 +1,30 @@
+components:
+  schemas:
+    Category:
+      allOf:
+        - type: object
+          required: [_id, name]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            name:
+              type: string
+              example: Food
+        - $ref: '#/components/schemas/Timestamps'
+    CategoryCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Trimmed; must not be empty
+          example: Food
+    CategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Trimmed; must not be empty
+          example: Meals

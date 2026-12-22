@@ -1,0 +1,5 @@
+#!/bin/sh
+# Guardrail: a commit must pass the same check as CI. Enabled by "pnpm install" (see package.json).
+# Git started from a GUI may not have node on its PATH, so ask a login shell for it.
+command -v pnpm >/dev/null 2>&1 || PATH="$(zsh -ilc 'print -r -- $PATH' 2>/dev/null | tail -n 1)"
+exec pnpm check

@@ -1,0 +1,109 @@
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+          example: 12 Street 240
+        city:
+          type: string
+          example: Phnom Penh
+        state:
+          type: string
+          example: Phnom Penh
+        postalCode:
+          type: string
+          example: '12207'
+        country:
+          type: string
+          example: Cambodia
+
+    # Every field a client can write. The password hash is never returned.
+    UserFields:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[a-zA-Z0-9_.]+$'
+          description: Saved in lowercase; must be unique
+          example: jane_doe
+        email:
+          type: string
+          format: email
+          description: Saved in lowercase; must be unique
+          example: jane@example.com
+        firstName:
+          type: string
+          minLength: 1
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          example: Doe
+        phoneNumber:
+          type: string
+          pattern: '^\+?[0-9\s-]{7,20}$'
+          example: '+855 12 345 678'
+        address:
+          $ref: '#/components/schemas/Address'
+        isActive:
+          type: boolean
+          default: true
+
+    # Sent as a date, returned as a date and time
+    BirthDateInput:
+      type: object
+      properties:
+        dateOfBirth:
+          type: string
+          format: date
+          description: Must be in the past
+          example: '2000-01-31'
+
+    Password:
+      type: object
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          example: password123
+
+    User:
+      allOf:
+        - type: object
+          required: [_id, username, email, firstName, lastName, role, isActive]
+          properties:
+            _id:
+              $ref: '#/components/schemas/ObjectId'
+            role:
+              type: string
+              enum: [user, admin]
+              description: Cannot be set through the API
+              example: user
+        - $ref: '#/components/schemas/UserFields'
+        - type: object
+          properties:
+            dateOfBirth:
+              type: string
+              format: date-time
+              example: '2000-01-31T00:00:00.000Z'
+        - $ref: '#/components/schemas/Timestamps'
+
+    UserCreate:
+      allOf:
+        - $ref: '#/components/schemas/UserFields'
+        - $ref: '#/components/schemas/Password'
+        - $ref: '#/components/schemas/BirthDateInput'
+        - type: object
+          required: [username, email, password, firstName, lastName]
+
+    UserUpdate:
+      allOf:
+        - $ref: '#/components/schemas/UserFields'
+        - $ref: '#/components/schemas/Password'
+        - $ref: '#/components/schemas/BirthDateInput'
