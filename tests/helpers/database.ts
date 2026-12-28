@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import { afterAll, beforeAll, beforeEach, inject } from 'vitest'
 
 import { connectDB } from '../../src/db/index.ts'
+import { ensureDefaultAccess } from '../../src/shared/authorization/access.ts'
 
 // A separate database per test file, so files can run in parallel
 export function testDatabaseUri() {
@@ -14,7 +15,7 @@ export function testDatabaseUri() {
     return uri.href
 }
 
-// Connects this test file to an empty database and empties it before every test
+// Connects this test file to an empty database, and resets it to the default roles before every test
 export function useTestDatabase() {
     beforeAll(async () => {
         process.env.MONGODB_URI = testDatabaseUri()
@@ -25,6 +26,7 @@ export function useTestDatabase() {
 
     beforeEach(async () => {
         await Promise.all(Object.values(mongoose.models).map((model) => model.deleteMany({})))
+        await ensureDefaultAccess()
     })
 
     afterAll(async () => {

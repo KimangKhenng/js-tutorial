@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
+// Signs the tokens in tests. Not the secret in .env.
+const env = { JWT_SECRET: 'test-only-secret-of-32-characters-or-more' }
+
 // Integration and e2e tests share one in-memory MongoDB. The first run downloads it.
 const withDatabase = (name: string) => ({
     test: {
@@ -8,13 +11,14 @@ const withDatabase = (name: string) => ({
         globalSetup: 'tests/setup/mongo.ts',
         testTimeout: 30_000,
         hookTimeout: 120_000,
+        env,
     },
 })
 
 export default defineConfig({
     test: {
         projects: [
-            { test: { name: 'unit', include: ['tests/unit/**/*.test.ts'] } },
+            { test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], env } },
             withDatabase('integration'),
             withDatabase('e2e'),
         ],

@@ -23,6 +23,13 @@ const transactionSchema = new mongoose.Schema(
             type: mongoose.Types.ObjectId,
             ref: 'Category',
         },
+        // The owner
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+            index: true,
+        },
     },
     {
         timestamps: true,

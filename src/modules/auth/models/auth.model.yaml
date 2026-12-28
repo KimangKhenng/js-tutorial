@@ -1,0 +1,26 @@
+components:
+  schemas:
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: jane@example.com
+        password:
+          type: string
+          format: password
+          maxLength: 128
+          example: password123
+
+    Session:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          description: The access token. Send as "Authorization Bearer <token>". Expires after 15 minutes.
+          example: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI2NjVmIn0.signature
+        user:
+          $ref: '#/components/schemas/User'

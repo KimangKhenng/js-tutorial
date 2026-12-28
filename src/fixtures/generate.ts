@@ -20,7 +20,7 @@ export function fakeCategories() {
     return Object.keys(CATEGORIES).map((name) => ({ name }))
 }
 
-export function fakeUser(passwordHash: string) {
+export function fakeUser(passwordHash: string, role: Types.ObjectId) {
     const firstName = faker.person.firstName()
     const lastName = faker.person.lastName()
     // The random ending keeps username and email unique, even across runs
@@ -45,13 +45,13 @@ export function fakeUser(passwordHash: string) {
             postalCode: faker.location.zipCode(),
             country: faker.location.country(),
         },
-        role: 'user' as const,
+        role,
         isActive: faker.datatype.boolean({ probability: 0.9 }),
     }
 }
 
-// categories: saved documents, so each one has an _id and a name from CATEGORIES
-export function fakeTransaction(categories: { _id: Types.ObjectId; name: string }[]) {
+// categories: saved documents, so each one has an _id and a name from CATEGORIES. userId: the owner.
+export function fakeTransaction(categories: { _id: Types.ObjectId; name: string }[], userId: Types.ObjectId) {
     const category = faker.helpers.arrayElement(categories)
     const [type, min, max] = CATEGORIES[category.name]
     const createdAt = faker.date.recent({ days: 90 })
@@ -64,6 +64,7 @@ export function fakeTransaction(categories: { _id: Types.ObjectId; name: string 
         amount: faker.number.int({ min, max }),
         type,
         categoryId: category._id,
+        userId,
         // Spread over the last 90 days so sorting by createdAt shows something
         createdAt,
         updatedAt: createdAt,

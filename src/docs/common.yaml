@@ -1,5 +1,15 @@
 # Pieces shared by every module
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+
   schemas:
     ObjectId:
       type: string
@@ -83,12 +93,39 @@ components:
           example:
             success: false
             error: Invalid id
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            error: Authentication required
+    Forbidden:
+      description: Your account may not do this
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            error: Not allowed
     NotFound:
       description: Nothing has that id
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    Conflict:
+      description: The email or username is already registered
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            error: email already exists
     ServerError:
       description: Unexpected error
       content:

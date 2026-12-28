@@ -1,467 +1,1880 @@
 {
-  "openapi": "3.0.3",
-  "info": {
-    "title": "Expense Tracker API",
-    "version": "1.0.0",
-    "description": "Express + MongoDB expense tracker. Note the transactions path is spelled `transcations` in the server routes; the collection mirrors that."
-  },
-  "servers": [
-    {
-      "url": "http://localhost:3000",
-      "description": "Local dev server"
-    }
-  ],
-  "tags": [
-    {
-      "name": "Health"
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Expense Tracker API",
+        "version": "1.0.0",
+        "description": "Express + MongoDB expense tracker.\n\n**Logging in:** register or log in, then send the access token as `Authorization: Bearer <token>`. It lasts 15 minutes. `POST /api/auth/refresh` gives a new one using the refresh token cookie.\n\n**Access:** your role says which actions you may take, on your `own` data or on `any`. Roles and permissions are kept in the database, and there are no routes to manage them.\n\nBy default a `user` works with their own transactions, categories and account, and can read shared categories. An `admin` can do everything.\n\nA missing action answers 403. Another user’s transaction or personal category answers 404, as if it did not exist."
     },
-    {
-      "name": "Categories"
-    },
-    {
-      "name": "Transactions"
-    }
-  ],
-  "paths": {
-    "/api/health": {
-      "get": {
-        "tags": [
-          "Health"
-        ],
-        "summary": "Check that the server is up",
-        "operationId": "healthCheck",
-        "responses": {
-          "200": {
-            "description": "Server is healthy",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
-              }
-            }
-          }
+    "servers": [
+        {
+            "url": "/"
         }
-      }
-    },
-    "/api/categories": {
-      "get": {
-        "tags": [
-          "Categories"
-        ],
-        "summary": "List all categories",
-        "operationId": "listCategories",
-        "responses": {
-          "200": {
-            "description": "All categories",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CategoryList"
-                }
-              }
-            }
-          }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
         }
-      },
-      "post": {
-        "tags": [
-          "Categories"
-        ],
-        "summary": "Create a category",
-        "operationId": "createCategory",
-        "responses": {
-          "201": {
-            "description": "Category created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Category"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCategory"
-              },
-              "example": {
-                "name": "Food"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/categories/{id}": {
-      "get": {
-        "tags": [
-          "Categories"
-        ],
-        "summary": "Get one category",
-        "operationId": "getCategoryById",
-        "responses": {
-          "200": {
-            "description": "The category",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Category"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No category with that id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Malformed id (not a valid ObjectId)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Category ObjectId",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
-            },
-            "example": "665f1c2e8a1b2c3d4e5f6a7b"
-          }
-        ]
-      }
-    },
-    "/api/transcations": {
-      "get": {
-        "tags": [
-          "Transactions"
-        ],
-        "summary": "List all transactions",
-        "operationId": "listTransactions",
-        "responses": {
-          "200": {
-            "description": "All transactions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TransactionList"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Transactions"
-        ],
-        "summary": "Create a transaction",
-        "operationId": "createTransaction",
-        "responses": {
-          "201": {
-            "description": "Transaction created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Transaction"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
-          }
-        },
-        "description": "`categoryId` is optional. When present it must be a valid MongoDB ObjectId (otherwise `400`); it is not checked against existing categories.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTransaction"
-              },
-              "example": {
-                "description": "Lunch",
-                "amount": 12,
-                "type": "expense",
-                "categoryId": "665f1c2e8a1b2c3d4e5f6a7b"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/transcations/{id}": {
-      "get": {
-        "tags": [
-          "Transactions"
-        ],
-        "summary": "Get one transaction",
-        "operationId": "getTransactionById",
-        "responses": {
-          "200": {
-            "description": "The transaction, or `null` if no transaction has that id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "nullable": true,
-                  "allOf": [
+    ],
+    "paths": {
+        "/api/users": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "List users",
+                "description": "Needs `user:list` on \"any\" (by default, admins).",
+                "operationId": "listUsers",
+                "parameters": [
                     {
-                      "$ref": "#/components/schemas/Transaction"
+                        "name": "role",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]+$",
+                            "example": "admin"
+                        }
+                    },
+                    {
+                        "name": "isActive",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/Page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Limit"
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "A leading \"-\" means newest or last in the alphabet first",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "username",
+                                "-username",
+                                "firstName",
+                                "-firstName",
+                                "lastName",
+                                "-lastName",
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "-createdAt"
+                        }
                     }
-                  ]
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One page of users",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "pagination"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/User"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/components/schemas/Pagination"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
                 }
-              }
-            }
-          },
-          "500": {
-            "description": "Malformed id (not a valid ObjectId)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "description": "Note: an unknown id currently returns `200` with a `null` body (no 404 handling in the controller).",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Transaction ObjectId",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
             },
-            "example": "665f1c2e8a1b2c3d4e5f6a7b"
-          }
-        ]
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Health": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "example": "Server is healthy!"
-          }
-        }
-      },
-      "Category": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "example": "665f1c2e8a1b2c3d4e5f6a7b"
-          },
-          "name": {
-            "type": "string",
-            "example": "Food"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "__v": {
-            "type": "integer",
-            "example": 0
-          }
-        }
-      },
-      "CategoryList": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/Category"
-        }
-      },
-      "CreateCategory": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "example": "Food",
-            "description": "Trimmed; must not be empty"
-          }
-        }
-      },
-      "Transaction": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "example": "665f1c2e8a1b2c3d4e5f6a7b"
-          },
-          "description": {
-            "type": "string",
-            "example": "Lunch"
-          },
-          "amount": {
-            "type": "number",
-            "example": 12
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "income",
-              "expense"
-            ]
-          },
-          "categoryId": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "example": "665f1c2e8a1b2c3d4e5f6a7b"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "__v": {
-            "type": "integer",
-            "example": 0
-          }
-        }
-      },
-      "TransactionList": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/Transaction"
-        }
-      },
-      "CreateTransaction": {
-        "type": "object",
-        "required": [
-          "description",
-          "amount",
-          "type"
-        ],
-        "properties": {
-          "description": {
-            "type": "string",
-            "minLength": 1,
-            "example": "Lunch"
-          },
-          "amount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 10000000,
-            "example": 12
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "income",
-              "expense"
-            ],
-            "example": "expense"
-          },
-          "categoryId": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "example": "665f1c2e8a1b2c3d4e5f6a7b",
-            "description": "Optional. Must be a valid MongoDB ObjectId when present; not checked against existing categories."
-          }
-        }
-      },
-      "Error": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "example": "Category not found"
-          }
-        }
-      },
-      "ValidationError": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "example": false
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "example": "field"
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Create a user",
+                "description": "Needs `user:create` on \"any\" (by default, admins).",
+                "operationId": "createUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreate"
+                            }
+                        }
+                    }
                 },
-                "value": {},
-                "msg": {
-                  "type": "string",
-                  "example": "Must provide description"
-                },
-                "path": {
-                  "type": "string",
-                  "example": "description"
-                },
-                "location": {
-                  "type": "string",
-                  "example": "body"
+                "responses": {
+                    "201": {
+                        "description": "User created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
                 }
-              }
             }
-          }
+        },
+        "/api/users/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get one user",
+                "description": "Needs `user:read`; on \"own\", only your own account.",
+                "operationId": "getUserById",
+                "responses": {
+                    "200": {
+                        "description": "The user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update a user",
+                "description": "Needs `user:update`; on \"own\", only your own account. Only an admin may change an admin's account (403), and the last active admin cannot be deactivated (400). Only the account's owner or an admin may set the password (403). To change your own password, send `currentPassword` too (400 if it is missing or wrong).",
+                "operationId": "updateUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Delete a user",
+                "description": "Needs `user:delete`; on \"own\", only your own account. Only an admin may delete an admin's account (403), and the last active admin cannot be deleted (400). The account's transactions and personal categories are deleted too.",
+                "operationId": "deleteUser",
+                "responses": {
+                    "200": {
+                        "description": "User deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User deleted"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/transcations": {
+            "get": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "List transactions",
+                "description": "Needs `transaction:read`; on \"own\", only yours are listed.",
+                "operationId": "listTransactions",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "income",
+                                "expense"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "categoryId",
+                        "in": "query",
+                        "schema": {
+                            "$ref": "#/components/schemas/ObjectId"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/Page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Limit"
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "A leading \"-\" means newest or biggest first",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "amount",
+                                "-amount",
+                                "description",
+                                "-description",
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "-createdAt"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One page of transactions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "pagination"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Transaction"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/components/schemas/Pagination"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "Create a transaction",
+                "description": "Needs `transaction:create`. You become the owner.",
+                "operationId": "createTransaction",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransactionCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Transaction created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Transaction"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/transcations/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "get": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "Get one transaction",
+                "description": "Needs `transaction:read`; on \"own\", another user's answers 404.",
+                "operationId": "getTransactionById",
+                "responses": {
+                    "200": {
+                        "description": "The transaction",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Transaction"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "Update a transaction",
+                "description": "Needs `transaction:update`; on \"own\", another user's answers 404.",
+                "operationId": "updateTransaction",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransactionUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated transaction",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Transaction"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "Delete a transaction",
+                "description": "Needs `transaction:delete`; on \"own\", another user's answers 404.",
+                "operationId": "deleteTransaction",
+                "responses": {
+                    "200": {
+                        "description": "Transaction deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transaction deleted"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/health": {
+            "get": {
+                "tags": [
+                    "Health"
+                ],
+                "summary": "Check that the server is up",
+                "operationId": "healthCheck",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Server is healthy",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "example": "Server is healthy!"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/categories": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "List categories",
+                "description": "Needs `category:read`; on \"own\", shared categories and yours.",
+                "operationId": "listCategories",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Page"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Limit"
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "A leading \"-\" means newest or biggest first",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "createdAt",
+                                "-createdAt"
+                            ],
+                            "default": "-createdAt"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One page of categories",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data",
+                                        "pagination"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Category"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/components/schemas/Pagination"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Create a category",
+                "description": "Needs `category:create`. On \"own\" it is personal, on \"any\" shared.",
+                "operationId": "createCategory",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CategoryCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Category created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Category"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/categories/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Get one category",
+                "description": "Needs `category:read`; on \"own\", another user's answers 404.",
+                "operationId": "getCategoryById",
+                "responses": {
+                    "200": {
+                        "description": "The category",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Category"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Update a category",
+                "description": "Needs `category:update`; on \"own\", a shared one answers 403, another user's 404.",
+                "operationId": "updateCategory",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CategoryUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated category",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Category"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Delete a category",
+                "description": "Needs `category:delete`; on \"own\", a shared one answers 403, another user's 404. Refused with `400` while any transaction uses the category.",
+                "operationId": "deleteCategory",
+                "responses": {
+                    "200": {
+                        "description": "Category deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Category deleted"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Create your own account and log in",
+                "operationId": "register",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Account created",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Session"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Log in with email and password",
+                "operationId": "login",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logged in",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Session"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "description": "Wrong email or password, or the account is deactivated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "error": "Invalid email or password"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/auth/refresh": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Exchange the refresh token cookie for a new access token",
+                "description": "Each refresh token works once. The answer sets a new cookie. Using an old token again ends the session, so a client must not send two refresh requests at the same time.",
+                "operationId": "refresh",
+                "security": [
+                    {
+                        "refreshCookie": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New access token and refresh cookie",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Session"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, used, expired or revoked refresh token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "error": "Authentication required"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "End this session and clear the cookie",
+                "description": "Succeeds with or without a valid cookie. An access token already issued keeps working until it expires.",
+                "operationId": "logout",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Logged out",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logged out"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "The logged in user",
+                "operationId": "getMe",
+                "responses": {
+                    "200": {
+                        "description": "Your account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
         }
-      }
-    }
-  }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            },
+            "refreshCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "refreshToken"
+            }
+        },
+        "schemas": {
+            "ObjectId": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{24}$",
+                "example": "665f1c2e8a1b2c3d4e5f6a7b"
+            },
+            "Timestamps": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "__v": {
+                        "type": "integer",
+                        "example": 0
+                    }
+                }
+            },
+            "Pagination": {
+                "type": "object",
+                "required": [
+                    "page",
+                    "limit",
+                    "totalDocs",
+                    "totalPages",
+                    "hasNextPage",
+                    "hasPrevPage"
+                ],
+                "properties": {
+                    "page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "totalDocs": {
+                        "type": "integer",
+                        "example": 42
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "hasNextPage": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "hasPrevPage": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "error"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "error": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Address": {
+                "type": "object",
+                "properties": {
+                    "street": {
+                        "type": "string",
+                        "example": "12 Street 240"
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "Phnom Penh"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "Phnom Penh"
+                    },
+                    "postalCode": {
+                        "type": "string",
+                        "example": "12207"
+                    },
+                    "country": {
+                        "type": "string",
+                        "example": "Cambodia"
+                    }
+                }
+            },
+            "UserFields": {
+                "type": "object",
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 30,
+                        "pattern": "^[a-zA-Z0-9_.]+$",
+                        "description": "Saved in lowercase; must be unique",
+                        "example": "jane_doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Saved in lowercase; must be unique",
+                        "example": "jane@example.com"
+                    },
+                    "firstName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "example": "Jane"
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "example": "Doe"
+                    },
+                    "phoneNumber": {
+                        "type": "string",
+                        "pattern": "^\\+?[0-9\\s-]{7,20}$",
+                        "example": "+855 12 345 678"
+                    },
+                    "address": {
+                        "$ref": "#/components/schemas/Address"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                }
+            },
+            "BirthDateInput": {
+                "type": "object",
+                "properties": {
+                    "dateOfBirth": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Must be in the past",
+                        "example": "2000-01-31"
+                    }
+                }
+            },
+            "Password": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "maxLength": 128,
+                        "example": "password123"
+                    }
+                }
+            },
+            "User": {
+                "allOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "_id",
+                            "username",
+                            "email",
+                            "firstName",
+                            "lastName",
+                            "role",
+                            "isActive"
+                        ],
+                        "properties": {
+                            "_id": {
+                                "$ref": "#/components/schemas/ObjectId"
+                            },
+                            "role": {
+                                "type": "string",
+                                "description": "The name of a role in the database. Cannot be set through the API.",
+                                "example": "user"
+                            }
+                        }
+                    },
+                    {
+                        "$ref": "#/components/schemas/UserFields"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "dateOfBirth": {
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2000-01-31T00:00:00.000Z"
+                            }
+                        }
+                    },
+                    {
+                        "$ref": "#/components/schemas/Timestamps"
+                    }
+                ]
+            },
+            "UserCreate": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/UserFields"
+                    },
+                    {
+                        "$ref": "#/components/schemas/Password"
+                    },
+                    {
+                        "$ref": "#/components/schemas/BirthDateInput"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "username",
+                            "email",
+                            "password",
+                            "firstName",
+                            "lastName"
+                        ]
+                    }
+                ]
+            },
+            "UserUpdate": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/UserFields"
+                    },
+                    {
+                        "$ref": "#/components/schemas/Password"
+                    },
+                    {
+                        "$ref": "#/components/schemas/BirthDateInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "currentPassword": {
+                                "type": "string",
+                                "format": "password",
+                                "maxLength": 128,
+                                "writeOnly": true,
+                                "description": "Required when you send \"password\" for your own account",
+                                "example": "password123"
+                            }
+                        }
+                    }
+                ]
+            },
+            "Transaction": {
+                "allOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "_id",
+                            "description",
+                            "amount",
+                            "type",
+                            "categoryId",
+                            "userId"
+                        ],
+                        "properties": {
+                            "_id": {
+                                "$ref": "#/components/schemas/ObjectId"
+                            },
+                            "description": {
+                                "type": "string",
+                                "example": "Lunch"
+                            },
+                            "amount": {
+                                "type": "number",
+                                "example": 12
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "income",
+                                    "expense"
+                                ],
+                                "example": "expense"
+                            },
+                            "categoryId": {
+                                "$ref": "#/components/schemas/ObjectId"
+                            },
+                            "userId": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ObjectId"
+                                    }
+                                ],
+                                "readOnly": true,
+                                "description": "The owner; set from the logged in user"
+                            }
+                        }
+                    },
+                    {
+                        "$ref": "#/components/schemas/Timestamps"
+                    }
+                ]
+            },
+            "TransactionCreate": {
+                "type": "object",
+                "required": [
+                    "description",
+                    "amount",
+                    "type",
+                    "categoryId"
+                ],
+                "properties": {
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "example": "Lunch"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000000,
+                        "example": 12
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "income",
+                            "expense"
+                        ],
+                        "example": "expense"
+                    },
+                    "categoryId": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ObjectId"
+                            }
+                        ],
+                        "description": "A shared category or one of the transaction owner's"
+                    }
+                }
+            },
+            "TransactionUpdate": {
+                "type": "object",
+                "properties": {
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "example": "Dinner"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000000,
+                        "example": 20
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "income",
+                            "expense"
+                        ]
+                    },
+                    "categoryId": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ObjectId"
+                            }
+                        ],
+                        "description": "A shared category or one of the transaction owner's"
+                    }
+                }
+            },
+            "Category": {
+                "allOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "_id",
+                            "name"
+                        ],
+                        "properties": {
+                            "_id": {
+                                "$ref": "#/components/schemas/ObjectId"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Food"
+                            },
+                            "userId": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ObjectId"
+                                    }
+                                ],
+                                "readOnly": true,
+                                "description": "The owner. A shared category has none."
+                            }
+                        }
+                    },
+                    {
+                        "$ref": "#/components/schemas/Timestamps"
+                    }
+                ]
+            },
+            "CategoryCreate": {
+                "type": "object",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Trimmed; must not be empty",
+                        "example": "Food"
+                    }
+                }
+            },
+            "CategoryUpdate": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Trimmed; must not be empty",
+                        "example": "Meals"
+                    }
+                }
+            },
+            "Login": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "jane@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                        "example": "password123"
+                    }
+                }
+            },
+            "Session": {
+                "type": "object",
+                "required": [
+                    "token",
+                    "user"
+                ],
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "description": "The access token. Send as \"Authorization Bearer <token>\". Expires after 15 minutes.",
+                        "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI2NjVmIn0.signature"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                }
+            }
+        },
+        "parameters": {
+            "Id": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "schema": {
+                    "$ref": "#/components/schemas/ObjectId"
+                }
+            },
+            "Page": {
+                "name": "page",
+                "in": "query",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "default": 1
+                }
+            },
+            "Limit": {
+                "name": "limit",
+                "in": "query",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 10
+                }
+            }
+        },
+        "responses": {
+            "BadRequest": {
+                "description": "Invalid input, id, query parameter or JSON",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "success": false,
+                            "error": "Invalid id"
+                        }
+                    }
+                }
+            },
+            "Unauthorized": {
+                "description": "Missing, invalid or expired token",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "success": false,
+                            "error": "Authentication required"
+                        }
+                    }
+                }
+            },
+            "Forbidden": {
+                "description": "Your account may not do this",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "success": false,
+                            "error": "Not allowed"
+                        }
+                    }
+                }
+            },
+            "NotFound": {
+                "description": "Nothing has that id",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "Conflict": {
+                "description": "The email or username is already registered",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "success": false,
+                            "error": "email already exists"
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Unexpected error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "success": false,
+                            "error": "Something went wrong"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth"
+        },
+        {
+            "name": "Categories"
+        },
+        {
+            "name": "Health"
+        },
+        {
+            "name": "Transactions",
+            "description": "The path is spelled `transcations` in the server routes."
+        },
+        {
+            "name": "Users"
+        }
+    ]
 }

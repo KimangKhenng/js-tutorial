@@ -1,5 +1,7 @@
 import mongoose, { type InferSchemaType, type PaginateModel } from 'mongoose'
 import mongoosePaginate from 'mongoose-paginate-v2'
+// Registers the Role model, which populate needs
+import '../../../shared/authorization/role.model.ts'
 
 const addressSchema = new mongoose.Schema(
     {
@@ -65,9 +67,9 @@ const userSchema = new mongoose.Schema(
         address: addressSchema,
 
         role: {
-            type: String,
-            enum: ['user', 'admin'],
-            default: 'user',
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Role',
+            required: true,
         },
         isActive: {
             type: Boolean,
@@ -79,12 +81,21 @@ const userSchema = new mongoose.Schema(
         toJSON: {
             // select: false doesn't apply to a newly created document
             transform: (doc, ret) => {
-                delete (ret as { passwordHash?: string }).passwordHash
+                const json = ret as { passwordHash?: string; role?: unknown }
+                delete json.passwordHash
+                // The API names the role, not its id
+                const role = json.role as { name?: string } | null | undefined
+                if (role?.name) json.role = role.name
                 return ret
             },
         },
     },
 )
+
+// Every user that is read comes with the role's name. A deleted role reads as null.
+userSchema.pre(/^find/, function (this: mongoose.Query<unknown, unknown>) {
+    this.populate('role', 'name')
+})
 
 userSchema.plugin(mongoosePaginate)
 

@@ -7,6 +7,7 @@ paths:
     get:
       tags: [Transactions]
       summary: List transactions
+      description: Needs `transaction:read`; on "own", only yours are listed.
       operationId: listTransactions
       parameters:
         - name: type
@@ -47,11 +48,16 @@ paths:
                     $ref: '#/components/schemas/Pagination'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
     post:
       tags: [Transactions]
       summary: Create a transaction
+      description: Needs `transaction:create`. You become the owner.
       operationId: createTransaction
       requestBody:
         required: true
@@ -75,6 +81,10 @@ paths:
                     $ref: '#/components/schemas/Transaction'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -84,6 +94,7 @@ paths:
     get:
       tags: [Transactions]
       summary: Get one transaction
+      description: Needs `transaction:read`; on "own", another user's answers 404.
       operationId: getTransactionById
       responses:
         '200':
@@ -103,11 +114,16 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
     patch:
       tags: [Transactions]
       summary: Update a transaction
+      description: Needs `transaction:update`; on "own", another user's answers 404.
       operationId: updateTransaction
       requestBody:
         required: true
@@ -133,11 +149,16 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
     delete:
       tags: [Transactions]
       summary: Delete a transaction
+      description: Needs `transaction:delete`; on "own", another user's answers 404.
       operationId: deleteTransaction
       responses:
         '200':
@@ -158,5 +179,9 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'

@@ -10,6 +10,11 @@ components:
             name:
               type: string
               example: Food
+            userId:
+              allOf:
+                - $ref: '#/components/schemas/ObjectId'
+              readOnly: true
+              description: The owner. A shared category has none.
         - $ref: '#/components/schemas/Timestamps'
     CategoryCreate:
       type: object

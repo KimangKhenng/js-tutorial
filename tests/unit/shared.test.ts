@@ -184,7 +184,9 @@ describe('error middleware', () => {
     ])('returns a client error for %j', (error, message) => {
         const res = response()
         errorHandler(error, noRequest, res, vi.fn())
-        expect(res.status).toHaveBeenCalledWith('status' in error ? error.status : 400)
+        expect(res.status).toHaveBeenCalledWith(
+            'status' in error ? error.status : 'code' in error ? 409 : 400,
+        )
         expect(res.json).toHaveBeenCalledWith({ success: false, error: message })
     })
 

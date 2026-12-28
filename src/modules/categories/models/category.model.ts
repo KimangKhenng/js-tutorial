@@ -8,6 +8,12 @@ const categorySchema = new mongoose.Schema(
             required: true,
             trim: true,
         },
+        // The owner. A shared category has none.
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            index: true,
+        },
     },
     {
         timestamps: true,

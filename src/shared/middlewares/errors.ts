@@ -30,7 +30,7 @@ function describe(err: KnownError): [number, string | undefined] {
     }
     // MongoDB duplicate value on a unique field
     if (err.code === 11000) {
-        return [400, `${Object.keys(err.keyValue ?? {})[0] ?? 'Value'} already exists`]
+        return [409, `${Object.keys(err.keyValue ?? {})[0] ?? 'Value'} already exists`]
     }
     if (err.type === 'entity.parse.failed') {
         return [400, 'Invalid JSON']

@@ -3,7 +3,7 @@ components:
     Transaction:
       allOf:
         - type: object
-          required: [_id, description, amount, type, categoryId]
+          required: [_id, description, amount, type, categoryId, userId]
           properties:
             _id:
               $ref: '#/components/schemas/ObjectId'
@@ -19,6 +19,11 @@ components:
               example: expense
             categoryId:
               $ref: '#/components/schemas/ObjectId'
+            userId:
+              allOf:
+                - $ref: '#/components/schemas/ObjectId'
+              readOnly: true
+              description: The owner; set from the logged in user
         - $ref: '#/components/schemas/Timestamps'
     TransactionCreate:
       type: object
@@ -40,7 +45,7 @@ components:
         categoryId:
           allOf:
             - $ref: '#/components/schemas/ObjectId'
-          description: Must be the id of an existing category
+          description: A shared category or one of the transaction owner's
     TransactionUpdate:
       type: object
       properties:
@@ -59,4 +64,4 @@ components:
         categoryId:
           allOf:
             - $ref: '#/components/schemas/ObjectId'
-          description: Must be the id of an existing category
+          description: A shared category or one of the transaction owner's

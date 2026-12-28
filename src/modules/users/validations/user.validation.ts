@@ -41,7 +41,13 @@ const user: Schema = {
 }
 
 export const validateListUsers = validateList(['username', 'firstName', 'lastName', 'createdAt'], {
-    role: queryOneOf(['user', 'admin'], 'role'),
+    // Any role name: roles are added in the database
+    role: {
+        optional: true,
+        isString: { bail: true },
+        matches: { options: /^[a-z0-9_]+$/ },
+        errorMessage: 'Invalid role',
+    },
     isActive: queryOneOf(['true', 'false'], 'isActive'),
 })
 export const validateCreateUser = validate(user)

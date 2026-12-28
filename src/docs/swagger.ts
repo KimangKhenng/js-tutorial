@@ -16,10 +16,18 @@ export const openapiSpec = swaggerJsdoc({
         info: {
             title: 'Expense Tracker API',
             version: '1.0.0',
-            description: 'Express + MongoDB expense tracker.',
+            description: [
+                'Express + MongoDB expense tracker.',
+                '**Logging in:** register or log in, then send the access token as `Authorization: Bearer <token>`. It lasts 15 minutes. `POST /api/auth/refresh` gives a new one using the refresh token cookie.',
+                '**Access:** your role says which actions you may take, on your `own` data or on `any`. Roles and permissions are kept in the database, and there are no routes to manage them.',
+                'By default a `user` works with their own transactions, categories and account, and can read shared categories. An `admin` can do everything.',
+                'A missing action answers 403. Another user’s transaction or personal category answers 404, as if it did not exist.',
+            ].join('\n\n'),
         },
         // Relative, so "try it" calls go to whichever host served the docs
         servers: [{ url: '/' }],
+        // Every route needs a token, unless its YAML says "security: []"
+        security: [{ bearerAuth: [] }],
     },
     apis: [`${src}docs/*.yaml`, `${src}modules/*/routes/*.yaml`, `${src}modules/*/models/*.yaml`],
     // A broken YAML file stops the server instead of silently leaving a gap in the docs

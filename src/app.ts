@@ -1,5 +1,6 @@
 import express from 'express'
 import docsRouter from './docs/docs.routes.ts'
+import authRouter from './modules/auth/routes/auth.routes.ts'
 import healthRouter from './modules/health/routes/health.routes.ts'
 import transcationRouter from './modules/transcations/routes/transcations.routes.ts'
 import categoryRouter from './modules/categories/routes/categories.routes.ts'
@@ -16,6 +17,7 @@ app.use(helmet())
 
 app.use('/docs', docsRouter)
 app.use('/api/health', healthRouter)
+app.use('/api/auth', authRouter)
 app.use('/api/transcations', transcationRouter)
 app.use('/api/categories', categoryRouter)
 app.use('/api/users', userRouter)

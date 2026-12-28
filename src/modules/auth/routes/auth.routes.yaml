@@ -1,0 +1,178 @@
+tags:
+  - name: Auth
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create your own account and log in
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Account created
+          headers:
+            Set-Cookie:
+              description: The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Logged in
+          headers:
+            Set-Cookie:
+              description: The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Wrong email or password, or the account is deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Invalid email or password
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Exchange the refresh token cookie for a new access token
+      description: >-
+        Each refresh token works once. The answer sets a new cookie. Using an old token again ends
+        the session, so a client must not send two refresh requests at the same time.
+      operationId: refresh
+      security:
+        - refreshCookie: []
+      responses:
+        '200':
+          description: New access token and refresh cookie
+          headers:
+            Set-Cookie:
+              description: The refreshToken cookie (SameSite=Strict, 7 days, HttpOnly, Path=/api/auth; development has no HttpOnly and Path=/)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '401':
+          description: Missing, used, expired or revoked refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error: Authentication required
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: End this session and clear the cookie
+      description: >-
+        Succeeds with or without a valid cookie. An access token already issued keeps working until it
+        expires.
+      operationId: logout
+      security: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Logged out
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: The logged in user
+      operationId: getMe
+      responses:
+        '200':
+          description: Your account
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'

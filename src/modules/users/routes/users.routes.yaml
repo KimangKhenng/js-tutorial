@@ -6,13 +6,15 @@ paths:
     get:
       tags: [Users]
       summary: List users
+      description: Needs `user:list` on "any" (by default, admins).
       operationId: listUsers
       parameters:
         - name: role
           in: query
           schema:
             type: string
-            enum: [user, admin]
+            pattern: '^[a-z0-9_]+$'
+            example: admin
         - name: isActive
           in: query
           schema:
@@ -46,11 +48,16 @@ paths:
                     $ref: '#/components/schemas/Pagination'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
     post:
       tags: [Users]
       summary: Create a user
+      description: Needs `user:create` on "any" (by default, admins).
       operationId: createUser
       requestBody:
         required: true
@@ -74,6 +81,12 @@ paths:
                     $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -83,6 +96,7 @@ paths:
     get:
       tags: [Users]
       summary: Get one user
+      description: Needs `user:read`; on "own", only your own account.
       operationId: getUserById
       responses:
         '200':
@@ -102,11 +116,20 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
     patch:
       tags: [Users]
       summary: Update a user
+      description: >-
+        Needs `user:update`; on "own", only your own account. Only an admin may change an admin's
+        account (403), and the last active admin cannot be deactivated (400). Only the account's owner
+        or an admin may set the password (403). To change your own password, send `currentPassword`
+        too (400 if it is missing or wrong).
       operationId: updateUser
       requestBody:
         required: true
@@ -132,11 +155,21 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
     delete:
       tags: [Users]
       summary: Delete a user
+      description: >-
+        Needs `user:delete`; on "own", only your own account. Only an admin may delete an admin's
+        account (403), and the last active admin cannot be deleted (400). The account's transactions
+        and personal categories are deleted too.
       operationId: deleteUser
       responses:
         '200':
@@ -157,5 +190,9 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'

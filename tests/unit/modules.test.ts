@@ -106,7 +106,7 @@ describe.each([
         'user',
         validateListUsers,
         { role: 'admin', isActive: 'false', sort: 'username' },
-        { role: 'root', isActive: '1', sort: 'email' },
+        { role: 'not a role', isActive: '1', sort: 'email' },
     ],
 ])('%s list query validation', (name, list, valid, invalid) => {
     const failing = async (query: object) => {
@@ -139,6 +139,7 @@ describe('model validation without a database', () => {
             amount: 12,
             type: 'expense',
             categoryId,
+            userId: new mongoose.Types.ObjectId(),
         }
         expect(await errorsOf(new transcationModel(data))).toBeUndefined()
         for (const field of Object.keys(data)) {
@@ -159,9 +160,10 @@ describe('model validation without a database', () => {
             passwordHash: 'salt:hash',
             firstName: 'Ada',
             lastName: 'Lovelace',
+            role: new mongoose.Types.ObjectId(),
         }
         expect(await errorsOf(new userModel(stored))).toBeUndefined()
-        for (const field of ['username', 'email', 'passwordHash', 'firstName', 'lastName']) {
+        for (const field of ['username', 'email', 'passwordHash', 'firstName', 'lastName', 'role']) {
             const missing = { ...stored }
             delete missing[field]
             expect(await errorsOf(new userModel(missing))).toHaveProperty(field)
@@ -175,6 +177,7 @@ describe('model validation without a database', () => {
             passwordHash: 'salt:hash',
             firstName: 'Ada',
             lastName: 'Lovelace',
+            role: new mongoose.Types.ObjectId(),
         })
         expect(await errorsOf(user)).toBeUndefined()
         expect(user.username).toBe('ada_lovelace')
@@ -204,7 +207,7 @@ describe('fixture generation', () => {
 
     it('generates users accepted by the user model', async () => {
         for (let i = 0; i < 5; i++) {
-            const user = fakeUser('salt:hash')
+            const user = fakeUser('salt:hash', new mongoose.Types.ObjectId())
             expect(user.passwordHash).toBe('salt:hash')
             expect(await errorsOf(new userModel(user))).toBeUndefined()
         }
@@ -215,7 +218,9 @@ describe('fixture generation', () => {
             const category = { _id: new mongoose.Types.ObjectId(), name }
             const [type, min, max] = CATEGORIES[name]
             for (let i = 0; i < 5; i++) {
-                const transaction = fakeTransaction([category])
+                const userId = new mongoose.Types.ObjectId()
+                const transaction = fakeTransaction([category], userId)
+                expect(transaction.userId).toEqual(userId)
                 expect(await errorsOf(new transcationModel(transaction))).toBeUndefined()
                 expect(transaction.categoryId).toEqual(category._id)
                 expect(transaction.type).toBe(type)

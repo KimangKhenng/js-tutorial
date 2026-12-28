@@ -7,6 +7,7 @@ paths:
       tags: [Health]
       summary: Check that the server is up
       operationId: healthCheck
+      security: []
       responses:
         '200':
           description: Server is healthy

@@ -82,8 +82,7 @@ components:
               $ref: '#/components/schemas/ObjectId'
             role:
               type: string
-              enum: [user, admin]
-              description: Cannot be set through the API
+              description: The name of a role in the database. Cannot be set through the API.
               example: user
         - $ref: '#/components/schemas/UserFields'
         - type: object
@@ -107,3 +106,12 @@ components:
         - $ref: '#/components/schemas/UserFields'
         - $ref: '#/components/schemas/Password'
         - $ref: '#/components/schemas/BirthDateInput'
+        - type: object
+          properties:
+            currentPassword:
+              type: string
+              format: password
+              maxLength: 128
+              writeOnly: true
+              description: Required when you send "password" for your own account
+              example: password123

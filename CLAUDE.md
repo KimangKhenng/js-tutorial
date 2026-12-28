@@ -72,6 +72,9 @@ src/modules/<name>/
 - Shared helpers are in `src/shared/`: `sendData`, `sendPage`, `paginateOptions`, `pick`,
   `HttpError`, `forUpdate`, `requiredString`, `validateId`, `validateList`, `queryOneOf`.
   Use them before writing new ones.
+- Every protected route checks `requirePermission(action)`; a `/:id` route also checks ownership
+  (`requireOwnership` or `requireOwnAccount`), and a list filters by owner when `accessScope` is
+  `own`. Roles live in the database; new actions go in `src/shared/authorization/permissions.ts`.
 - Every `/:id` route uses `validateId`, and every list route checks its query with `validateList`.
   Controllers read the query without checking it again.
 - Wrap every route handler in `asyncHandler` (`express-async-handler`). It passes errors to
