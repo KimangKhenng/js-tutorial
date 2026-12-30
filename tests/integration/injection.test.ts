@@ -31,14 +31,21 @@ describe('operators in a request', () => {
         expect(res.body).toEqual({ body: { email: {}, name: '$5.00' }, query: { page: '2' } })
     })
 
-    // mongo-sanitize calls itself for each level. The body limit is what keeps that shallow enough.
-    it('cope with the deepest body the limit allows', async () => {
-        const depth = 5000
-        await request(echo)
-            .post('/')
+    // mongo-sanitize calls itself for each level, and how deep that can go depends on the machine
+    const nested = (depth: number) =>
+        request(app)
+            .post('/api/auth/logout')
             .set('Content-Type', 'application/json')
             .send(`${'['.repeat(depth)}${']'.repeat(depth)}`)
-            .expect(200)
+
+    it('accepts a body nested 32 deep', async () => {
+        expect((await nested(32)).status).toBe(200)
+    })
+
+    it.each([33, 5000])('refuses a body nested %i deep', async (depth) => {
+        const res = await nested(depth).expect(400)
+
+        expect(res.body).toEqual({ success: false, error: 'Request is nested too deeply' })
     })
 
     it('cannot log in as someone', async () => {
