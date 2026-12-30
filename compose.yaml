@@ -1,0 +1,76 @@
+# docker compose up -d --build                  nginx, 3 app servers, MongoDB and Redis
+# docker compose up -d --scale app=5            another number of app servers
+# http://localhost:8080/docs                    another port: HTTP_PORT=9000 docker compose up -d
+name: expense-tracker
+
+services:
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - '${HTTP_PORT:-8080}:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: expense-tracker-api
+    # No "ports" or "container_name": either would stop it being scaled
+    scale: 3
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/expense-tracker
+      # The same for every server, so a token from one is accepted by the others
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      TRUST_PROXY: 1
+      # Where the servers share their rate limit counts
+      REDIS_URL: redis://redis:6379
+    # Passes the stop signal on to Node, so containers stop at once
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1))"
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.2-alpine
+    # Not published: only the app containers can reach it
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      start_period: 10s
+      start_interval: 1s
+    ports:
+      - '6379:6379'
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8.0
+    # Not published: only the app containers can reach it
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  redis-data:

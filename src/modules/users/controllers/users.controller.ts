@@ -1,4 +1,4 @@
-import type { HydratedDocument } from 'mongoose'
+import mongoose, { type HydratedDocument } from 'mongoose'
 import asyncHandler from 'express-async-handler'
 import { sessionModel } from '../../auth/models/session.model.ts'
 import { categoryModel } from '../../categories/models/category.model.ts'
@@ -77,7 +77,8 @@ export const getAllUsers = asyncHandler(async (req, res) => {
     const { role, isActive } = req.query
     const filter: Record<string, unknown> = {}
     // Users hold the role's id. An unknown name matches nobody.
-    if (typeof role === 'string') filter.role = { $in: await roleModel.find({ name: role }).distinct('_id') }
+    if (typeof role === 'string')
+        filter.role = mongoose.trusted({ $in: await roleModel.find({ name: role }).distinct('_id') })
     if (isActive !== undefined) filter.isActive = isActive === 'true'
     sendPage(res, await userModel.paginate(filter, paginateOptions(req.query)))
 })

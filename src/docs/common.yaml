@@ -126,6 +126,40 @@ components:
           example:
             success: false
             error: email already exists
+    TooManyRequests:
+      description: Over the limit of the API, the resource or the endpoint.
+      headers:
+        x-ratelimit-limit:
+          description: Requests allowed in the window
+          schema:
+            type: integer
+        x-ratelimit-remaining:
+          description: Requests left in the window
+          schema:
+            type: integer
+        x-ratelimit-used:
+          description: Requests counted in the window
+          schema:
+            type: integer
+        x-ratelimit-reset:
+          description: When the window ends, in seconds since 1970
+          schema:
+            type: integer
+        x-ratelimit-resource:
+          description: Which limit these numbers are for, such as categories.create
+          schema:
+            type: string
+        retry-after:
+          description: Seconds to wait before trying again
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            error: Too many requests. Try again later.
     ServerError:
       description: Unexpected error
       content:

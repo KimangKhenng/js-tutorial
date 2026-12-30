@@ -1,4 +1,4 @@
-import type { HydratedDocument, Types } from 'mongoose'
+import mongoose, { type HydratedDocument, type Types } from 'mongoose'
 import asyncHandler from 'express-async-handler'
 import { categoryModel } from '../../categories/models/category.model.ts'
 import { transcationModel, type Transcation } from '../../transcations/models/transcation.model.ts'
@@ -14,7 +14,9 @@ const FIELDS = ['description', 'amount', 'type', 'categoryId'] as const
 // A transaction may only use a shared category or one of its owner's
 async function assertCategoryUsable(categoryId: string | undefined, ownerId: Types.ObjectId) {
     if (categoryId === undefined) return
-    if (!(await categoryModel.exists({ _id: categoryId, userId: { $in: [null, ownerId] } }))) {
+    if (
+        !(await categoryModel.exists({ _id: categoryId, userId: mongoose.trusted({ $in: [null, ownerId] }) }))
+    ) {
         throw new HttpError(400, 'Category does not exist')
     }
 }

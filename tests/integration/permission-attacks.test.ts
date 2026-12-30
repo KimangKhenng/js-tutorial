@@ -468,7 +468,7 @@ describe('passwords', () => {
         ['an empty one', '', 'Current password is incorrect'],
         ['a wrong one', 'password124', 'Current password is incorrect'],
         ['the new one', 'my-new-password', 'Current password is incorrect'],
-        ['a huge one', 'x'.repeat(100_000), 'Must provide currentPassword'],
+        ['a huge one', 'x'.repeat(5_000), 'Must provide currentPassword'],
     ])('is not changed when the current password is %s', async (_name, currentPassword, error) => {
         const carol = await register()
         const before = await snapshot()

@@ -20,6 +20,8 @@ export async function scopeOf(roleId: unknown, action: Action): Promise<Scope | 
 
 // Adds what is missing. A permission or role that exists is left as it is, so edits survive a restart.
 export async function ensureDefaultAccess() {
+    // Without the unique indexes, servers that start together each add their own copy
+    await Promise.all([permissionModel.init(), roleModel.init()])
     await Promise.all(
         Object.entries(ACTIONS).map(([name, description]) =>
             permissionModel.updateOne(

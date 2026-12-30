@@ -5,6 +5,7 @@ import express, { type Response } from 'express'
 import asyncHandler from 'express-async-handler'
 import helmet from 'helmet'
 
+import { rateLimits } from '../shared/middlewares/limits.ts'
 import { openapiSpec } from './swagger.ts'
 
 const SCALAR_CDN = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.89.0'
@@ -15,6 +16,7 @@ const docsRouter = express.Router()
 // A new nonce on every request allows exactly those two, on this page only.
 docsRouter.get(
     '/',
+    rateLimits.docs,
     (req, res, next) => {
         res.locals.nonce = randomBytes(16).toString('base64')
         next()

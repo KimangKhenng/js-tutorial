@@ -5,16 +5,17 @@ import { validateLogin } from '../validations/auth.validation.ts'
 import { validateCreateUser } from '../../users/validations/user.validation.ts'
 import { readRefreshToken, requireAuth, requireRefreshToken } from '../../../shared/middlewares/auth.ts'
 import { handleValidation } from '../../../shared/middlewares/validate.ts'
+import { loginLimiter, rateLimits } from '../../../shared/middlewares/limits.ts'
 
 const authRouter = express.Router()
 
 // Only the auth routes read cookies
-authRouter.use(cookieParser())
+authRouter.use(rateLimits.auth, cookieParser())
 
-authRouter.post('/register', validateCreateUser, handleValidation, register)
-authRouter.post('/login', validateLogin, handleValidation, login)
-authRouter.post('/refresh', requireRefreshToken, refresh)
-authRouter.post('/logout', readRefreshToken, logout)
-authRouter.get('/me', requireAuth, getMe)
+authRouter.post('/register', rateLimits['auth.register'], validateCreateUser, handleValidation, register)
+authRouter.post('/login', loginLimiter, validateLogin, handleValidation, login)
+authRouter.post('/refresh', rateLimits['auth.refresh'], requireRefreshToken, refresh)
+authRouter.post('/logout', rateLimits['auth.logout'], readRefreshToken, logout)
+authRouter.get('/me', requireAuth, rateLimits['auth.me'], getMe)
 
 export default authRouter

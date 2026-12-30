@@ -25,4 +25,9 @@ jobs:
           path: ~/.cache/mongodb-binaries
           key: mongodb-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm install --frozen-lockfile
+      # The Redis binary the tests compile. After the install, so it cannot clear the folder.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/redis-memory-server
+          key: redis-${{ runner.os }}-${{ hashFiles('package.json') }}
       - run: pnpm check

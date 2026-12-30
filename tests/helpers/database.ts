@@ -27,6 +27,10 @@ export function useTestDatabase() {
     beforeEach(async () => {
         await Promise.all(Object.values(mongoose.models).map((model) => model.deleteMany({})))
         await ensureDefaultAccess()
+        // Requests are counted in memory, which emptying the database does not clear. Imported
+        // here, so a test file can set REDIS_URL before the limits are created.
+        const { resetRateLimits } = await import('../../src/shared/middlewares/limits.ts')
+        resetRateLimits()
     })
 
     afterAll(async () => {

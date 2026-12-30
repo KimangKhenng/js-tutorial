@@ -14,16 +14,18 @@ import {
 } from '../validations/transcation.validation.ts'
 import { requireAuth } from '../../../shared/middlewares/auth.ts'
 import { requireOwnership, requirePermission } from '../../../shared/middlewares/authorize.ts'
+import { rateLimits } from '../../../shared/middlewares/limits.ts'
 import { handleValidation, validateId } from '../../../shared/middlewares/validate.ts'
 
 const transcationRouter = express.Router()
 
-transcationRouter.use(requireAuth)
+transcationRouter.use(rateLimits.transcations, requireAuth)
 
 const owned = requireOwnership('Transaction', (id) => transcationModel.findById(id))
 
 transcationRouter.get(
     '/',
+    rateLimits['transcations.list'],
     requirePermission('transaction:read'),
     validateListTranscations,
     handleValidation,
@@ -31,6 +33,7 @@ transcationRouter.get(
 )
 transcationRouter.get(
     '/:id',
+    rateLimits['transcations.read'],
     requirePermission('transaction:read'),
     validateId,
     handleValidation,
@@ -39,6 +42,7 @@ transcationRouter.get(
 )
 transcationRouter.post(
     '/',
+    rateLimits['transcations.create'],
     requirePermission('transaction:create'),
     validateCreateTranscation,
     handleValidation,
@@ -46,6 +50,7 @@ transcationRouter.post(
 )
 transcationRouter.patch(
     '/:id',
+    rateLimits['transcations.update'],
     requirePermission('transaction:update'),
     validateId,
     handleValidation,
@@ -56,6 +61,7 @@ transcationRouter.patch(
 )
 transcationRouter.delete(
     '/:id',
+    rateLimits['transcations.delete'],
     requirePermission('transaction:delete'),
     validateId,
     handleValidation,

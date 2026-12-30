@@ -111,6 +111,12 @@ describe('running server', () => {
         expect((await call('DELETE', '/api/categories/abc')).status).toBe(400)
     })
 
+    it('refuses a query operator sent as a login', async () => {
+        const res = await call('POST', '/api/auth/login', { email: { $ne: null }, password: { $ne: null } })
+        expect(res.status).toBe(400)
+        expect(res.body).not.toHaveProperty('data')
+    })
+
     it('serves what the seed script writes', async () => {
         const { stdout } = await promisify(execFile)(
             process.execPath,

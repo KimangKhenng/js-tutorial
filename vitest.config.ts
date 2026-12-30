@@ -1,14 +1,15 @@
 import { defineConfig } from 'vitest/config'
 
 // Signs the tokens in tests. Not the secret in .env.
-const env = { JWT_SECRET: 'test-only-secret-of-32-characters-or-more' }
+// An empty REDIS_URL keeps dotenv from pointing a test at the Redis in .env.
+const env = { JWT_SECRET: 'test-only-secret-of-32-characters-or-more', REDIS_URL: '' }
 
-// Integration and e2e tests share one in-memory MongoDB. The first run downloads it.
+// Integration and e2e tests get a throwaway MongoDB and Redis. The first run downloads them.
 const withDatabase = (name: string) => ({
     test: {
         name,
         include: [`tests/${name}/**/*.test.ts`],
-        globalSetup: 'tests/setup/mongo.ts',
+        globalSetup: ['tests/setup/mongo.ts', 'tests/setup/redis.ts'],
         testTimeout: 30_000,
         hookTimeout: 120_000,
         env,

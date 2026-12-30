@@ -1,4 +1,4 @@
-import type { HydratedDocument } from 'mongoose'
+import mongoose, { type HydratedDocument } from 'mongoose'
 import asyncHandler from 'express-async-handler'
 import { categoryModel, type Category } from '../../categories/models/category.model.ts'
 import { transcationModel } from '../../transcations/models/transcation.model.ts'
@@ -10,7 +10,8 @@ const FIELDS = ['name'] as const
 
 export const getAllCategories = asyncHandler(async (req, res) => {
     // The shared ones (no owner) and the caller's own
-    const filter = accessScope(res) === 'any' ? {} : { userId: { $in: [null, currentUser(req)._id] } }
+    const filter =
+        accessScope(res) === 'any' ? {} : { userId: mongoose.trusted({ $in: [null, currentUser(req)._id] }) }
     sendPage(res, await categoryModel.paginate(filter, paginateOptions(req.query)))
 })
 

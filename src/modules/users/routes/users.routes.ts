@@ -14,14 +14,16 @@ import {
     requirePasswordOwnerOrAdmin,
     requirePermission,
 } from '../../../shared/middlewares/authorize.ts'
+import { rateLimits } from '../../../shared/middlewares/limits.ts'
 import { handleValidation, validateId } from '../../../shared/middlewares/validate.ts'
 
 const userRouter = express.Router()
 
-userRouter.use(requireAuth)
+userRouter.use(rateLimits.users, requireAuth)
 
 userRouter.get(
     '/',
+    rateLimits['users.list'],
     requirePermission('user:list', { needsAny: true }),
     validateListUsers,
     handleValidation,
@@ -29,6 +31,7 @@ userRouter.get(
 )
 userRouter.get(
     '/:id',
+    rateLimits['users.read'],
     requirePermission('user:read'),
     validateId,
     handleValidation,
@@ -37,6 +40,7 @@ userRouter.get(
 )
 userRouter.post(
     '/',
+    rateLimits['users.create'],
     requirePermission('user:create', { needsAny: true }),
     validateCreateUser,
     handleValidation,
@@ -44,6 +48,7 @@ userRouter.post(
 )
 userRouter.patch(
     '/:id',
+    rateLimits['users.update'],
     requirePermission('user:update'),
     validateId,
     handleValidation,
@@ -56,6 +61,7 @@ userRouter.patch(
 )
 userRouter.delete(
     '/:id',
+    rateLimits['users.delete'],
     requirePermission('user:delete'),
     validateId,
     handleValidation,

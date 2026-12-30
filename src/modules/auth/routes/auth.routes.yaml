@@ -37,6 +37,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -82,6 +84,18 @@ paths:
               example:
                 success: false
                 error: Invalid email or password
+        '429':
+          description: >-
+            Too many failed attempts from this address, or over the limit of the API or of the auth
+            routes (then the body is the usual error). Try again later.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Too many attempts.
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -123,6 +137,8 @@ paths:
               example:
                 success: false
                 error: Authentication required
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -150,6 +166,8 @@ paths:
                   message:
                     type: string
                     example: Logged out
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -174,5 +192,7 @@ paths:
                     $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'

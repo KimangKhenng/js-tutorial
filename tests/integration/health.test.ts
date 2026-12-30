@@ -23,6 +23,14 @@ describe('health and app wiring', () => {
         expect(res.body).toEqual({ success: false, error: 'Invalid JSON' })
     })
 
+    it('refuses a body over 10kb', async () => {
+        const res = await request(app)
+            .post('/api/categories')
+            .send({ name: 'x'.repeat(11_000) })
+            .expect(413)
+        expect(res.body).toEqual({ success: false, error: 'request entity too large' })
+    })
+
     it('sends security headers', async () => {
         const res = await request(app).get('/api/health').expect(200)
         expect(res.headers['content-security-policy']).toBeDefined()

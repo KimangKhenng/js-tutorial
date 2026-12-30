@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Expense Tracker API: architecture</title>
+        <style>
+            :root {
+                --bg: #f7f8fa;
+                --card: #ffffff;
+                --text: #18202b;
+                --muted: #5b6676;
+                --line: #cfd6e0;
+                --edge: #2563eb;
+                --nginx: #15803d;
+                --app: #2563eb;
+                --db: #b45309;
+                --cache: #be123c;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #0f141b;
+                    --card: #171e28;
+                    --text: #e8edf4;
+                    --muted: #9aa7b8;
+                    --line: #313c4b;
+                    --edge: #60a5fa;
+                    --nginx: #4ade80;
+                    --app: #60a5fa;
+                    --db: #fbbf24;
+                    --cache: #fb7185;
+                }
+            }
+            body {
+                margin: 0 auto;
+                max-width: 1200px;
+                padding: 32px 20px;
+                background: var(--bg);
+                color: var(--text);
+                font:
+                    15px/1.5 system-ui,
+                    sans-serif;
+            }
+            h1 {
+                margin: 0;
+                font-size: 26px;
+            }
+            h2 {
+                margin: 36px 0 12px;
+                font-size: 18px;
+            }
+            p {
+                color: var(--muted);
+                margin: 6px 0;
+            }
+            section > div {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 16px;
+                overflow-x: auto;
+            }
+            svg {
+                display: block;
+                width: 100%;
+                min-width: 860px;
+                height: auto;
+            }
+            svg text {
+                fill: var(--text);
+                font:
+                    14px system-ui,
+                    sans-serif;
+                text-anchor: middle;
+            }
+            svg .title {
+                font-weight: 700;
+                font-size: 16px;
+            }
+            svg .small {
+                fill: var(--muted);
+                font-size: 12.5px;
+            }
+            svg .box {
+                fill: var(--card);
+                stroke: var(--line);
+                stroke-width: 2;
+            }
+            svg .nginx {
+                stroke: var(--nginx);
+            }
+            svg .app {
+                stroke: var(--app);
+            }
+            svg .db {
+                stroke: var(--db);
+            }
+            svg .cache {
+                stroke: var(--cache);
+            }
+            svg .network {
+                fill: none;
+                stroke: var(--muted);
+                stroke-dasharray: 7 6;
+            }
+            svg .flow {
+                fill: none;
+                stroke: var(--edge);
+                stroke-width: 2;
+                marker-end: url(#arrow);
+            }
+            svg .flow.cache-flow {
+                stroke: var(--cache);
+                marker-end: url(#arrow-cache);
+            }
+            svg .side {
+                stroke: var(--muted);
+                stroke-dasharray: 4 5;
+                marker-end: none;
+            }
+            ol.pipeline {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px 26px;
+                list-style: none;
+                margin: 0 0 14px;
+                padding: 0;
+            }
+            ol.pipeline li {
+                position: relative;
+                border: 1px solid var(--app);
+                border-radius: 8px;
+                padding: 6px 12px;
+            }
+            ol.pipeline li:not(:last-child)::after {
+                content: '→';
+                position: absolute;
+                right: -20px;
+                color: var(--muted);
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th,
+            td {
+                text-align: left;
+                vertical-align: top;
+                padding: 7px 10px;
+                border-bottom: 1px solid var(--line);
+            }
+            code {
+                font-size: 13px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Expense Tracker API: architecture</h1>
+        <p>Current setup from <code>compose.yaml</code>, <code>nginx.conf</code> and <code>src/</code>.</p>
+
+        <section>
+            <h2>Containers</h2>
+            <div>
+                <svg viewBox="0 0 1160 540" role="img" aria-labelledby="containers">
+                    <title id="containers">
+                        A client calls nginx on port 8080. nginx spreads requests over three app containers,
+                        which share one MongoDB for data and one Redis for rate limit counts.
+                    </title>
+                    <defs>
+                        <marker
+                            id="arrow"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="7"
+                            markerHeight="7"
+                            orient="auto"
+                        >
+                            <path d="M0 0L10 5L0 10z" style="fill: var(--edge)" />
+                        </marker>
+                        <marker
+                            id="arrow-cache"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="7"
+                            markerHeight="7"
+                            orient="auto"
+                        >
+                            <path d="M0 0L10 5L0 10z" style="fill: var(--cache)" />
+                        </marker>
+                    </defs>
+
+                    <rect class="box network" x="258" y="20" width="887" height="505" rx="14" />
+                    <text x="695" y="46" class="small">
+                        Docker Compose project "expense-tracker", private network
+                    </text>
+
+                    <rect class="box" x="10" y="220" width="160" height="90" rx="10" />
+                    <text x="90" y="260" class="title">Client</text>
+                    <text x="90" y="283" class="small">browser or API tool</text>
+
+                    <rect class="box" x="10" y="420" width="160" height="80" rx="10" />
+                    <text x="90" y="453">cdn.jsdelivr.net</text>
+                    <text x="90" y="475" class="small">script for /docs</text>
+                    <path class="flow side" d="M90 310V420" />
+
+                    <path class="flow" d="M170 265H290" />
+                    <text x="208" y="253" class="small">HTTP :8080</text>
+
+                    <rect class="box nginx" x="292" y="205" width="200" height="120" rx="10" />
+                    <text x="392" y="238" class="title">nginx</text>
+                    <text x="392" y="262" class="small">1.30-alpine, listens on :80</text>
+                    <text x="392" y="283" class="small">round robin load balancer</text>
+                    <text x="392" y="304" class="small">sets X-Forwarded-For</text>
+                    <text x="392" y="352" class="small">looks up "app" in Docker DNS</text>
+                    <text x="392" y="370" class="small">again every 5 s</text>
+
+                    <path class="flow" d="M492 265C560 265 560 130 638 130" />
+                    <path class="flow" d="M492 265H638" />
+                    <path class="flow" d="M492 265C560 265 560 400 638 400" />
+                    <text x="572" y="253" class="small">:3000</text>
+
+                    <rect class="box app" x="640" y="80" width="230" height="100" rx="10" />
+                    <text x="755" y="115" class="title">app-1</text>
+                    <text x="755" y="139" class="small">Node 22, Express 5</text>
+                    <text x="755" y="160" class="small">health check: /api/health</text>
+
+                    <rect class="box app" x="640" y="215" width="230" height="100" rx="10" />
+                    <text x="755" y="250" class="title">app-2</text>
+                    <text x="755" y="274" class="small">Node 22, Express 5</text>
+                    <text x="755" y="295" class="small">health check: /api/health</text>
+
+                    <rect class="box app" x="640" y="350" width="230" height="100" rx="10" />
+                    <text x="755" y="385" class="title">app-3</text>
+                    <text x="755" y="409" class="small">Node 22, Express 5</text>
+                    <text x="755" y="430" class="small">health check: /api/health</text>
+
+                    <path class="flow cache-flow" d="M870 105H988" />
+                    <path class="flow cache-flow" d="M870 240C930 240 930 115 988 115" />
+                    <path class="flow cache-flow" d="M870 375C950 375 925 125 988 125" />
+                    <rect class="box cache" x="990" y="70" width="140" height="90" rx="10" />
+                    <text x="1060" y="100" class="title">Redis</text>
+                    <text x="1060" y="120" class="small">8.2, port 6379</text>
+                    <text x="1060" y="137" class="small">not published</text>
+                    <text x="1060" y="153" class="small">rate limit counts</text>
+                    <text x="1060" y="180" class="small">volume redis-data</text>
+
+                    <path class="flow" d="M870 130C930 130 930 265 988 265" />
+                    <path class="flow" d="M870 265H988" />
+                    <path class="flow" d="M870 400C930 400 930 265 988 265" />
+
+                    <path
+                        class="box db"
+                        d="M990 215c0-28 140-28 140 0v110c0 28-140 28-140 0z M990 215c0 28 140 28 140 0"
+                    />
+                    <text x="1060" y="270" class="title">MongoDB</text>
+                    <text x="1060" y="294" class="small">8.0, port 27017</text>
+                    <text x="1060" y="312" class="small">not published</text>
+                    <path class="flow side" d="M1060 346V410" />
+                    <rect class="box db" x="990" y="410" width="140" height="56" rx="8" />
+                    <text x="1060" y="434">mongo-data</text>
+                    <text x="1060" y="453" class="small">volume</text>
+
+                    <text x="755" y="484" class="small">All app containers get the same settings:</text>
+                    <text x="755" y="504" class="small">
+                        MONGODB_URI, REDIS_URL, JWT_SECRET (.env), TRUST_PROXY=1
+                    </text>
+                </svg>
+            </div>
+            <p>
+                Start order: MongoDB and Redis healthy, then the app containers, then nginx once they are
+                healthy.
+                <code>docker compose up -d --scale app=N</code> changes the number of app containers.
+            </p>
+        </section>
+
+        <section>
+            <h2>Inside one app container</h2>
+            <div>
+                <ol class="pipeline">
+                    <li>morgan (log)</li>
+                    <li>helmet (headers)</li>
+                    <li>API limit</li>
+                    <li>express.json</li>
+                    <li>sanitize</li>
+                    <li>router</li>
+                    <li>resource limit</li>
+                    <li>requireAuth</li>
+                    <li>endpoint limit</li>
+                    <li>requirePermission</li>
+                    <li>validation</li>
+                    <li>ownership check</li>
+                    <li>controller</li>
+                    <li>Mongoose model</li>
+                </ol>
+                <p>
+                    This is a protected <code>/:id</code> route. List and create routes skip the ownership
+                    check. <code>/api/health</code>, <code>/docs</code>, register, login, refresh and logout
+                    need no access token. Public routes have no <code>requireAuth</code>; their endpoint limit
+                    is counted per IP address. Errors from any step go to <code>errorHandler</code>.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Modules and data</h2>
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Path</th>
+                            <th>Does</th>
+                            <th>Main collections</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>/api/auth</code></td>
+                            <td>Register, log in, refresh, log out, current user</td>
+                            <td><code>users</code>, <code>sessions</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>/api/users</code></td>
+                            <td>Manage accounts</td>
+                            <td><code>users</code> (deleting one also removes its data)</td>
+                        </tr>
+                        <tr>
+                            <td><code>/api/categories</code></td>
+                            <td>Personal and shared categories</td>
+                            <td><code>categories</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>/api/transcations</code></td>
+                            <td>Income and expenses</td>
+                            <td><code>transcations</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>/api/health</code>, <code>/docs</code></td>
+                            <td>Health check, API reference</td>
+                            <td>none</td>
+                        </tr>
+                        <tr>
+                            <td>shared authorization</td>
+                            <td>Role and permission checks on protected routes</td>
+                            <td><code>roles</code>, <code>permissions</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    Access token: 15 minutes, sent as <code>Authorization: Bearer</code>. Refresh token: 7
+                    days, in a cookie, works once, tracked in <code>sessions</code>. Any app container can
+                    serve either.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Rate limits</h2>
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource (per IP)</th>
+                            <th>Endpoints (per user once logged in, otherwise per IP)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>auth (100)</td>
+                            <td>
+                                register 10 per hour, login 5 failures per 30 min, refresh 20, logout 10, me
+                                60
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>users (120)</td>
+                            <td>list 30, read 60, create 10, update 15, delete 5</td>
+                        </tr>
+                        <tr>
+                            <td>categories (240)</td>
+                            <td>list 90, read 120, create 20, update 25, delete 10</td>
+                        </tr>
+                        <tr>
+                            <td>transcations (360)</td>
+                            <td>list 100, read 200, create 60, update 45, delete 30</td>
+                        </tr>
+                        <tr>
+                            <td>health, docs</td>
+                            <td>health 120 (counted in each app container), docs 30</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    Requests per minute unless noted. The whole API allows 600 per IP. Counts are in Redis,
+                    shared by all app containers. While Redis is down, login answers 500 and the other limits
+                    let requests through. Responses carry GitHub’s <code>x-ratelimit-*</code> headers for the
+                    limit that will be reached first.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Current limits</h2>
+            <div>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>Single points of failure</th>
+                            <td>One nginx, one MongoDB and one Redis. Only the app is scaled.</td>
+                        </tr>
+                        <tr>
+                            <th>Transport</th>
+                            <td>Plain HTTP. No TLS at nginx.</td>
+                        </tr>
+                        <tr>
+                            <th>Database access</th>
+                            <td>
+                                MongoDB and Redis have no password. Only reachable inside the Docker network.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </body>
+</html>

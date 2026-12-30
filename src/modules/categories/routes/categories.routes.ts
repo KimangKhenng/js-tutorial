@@ -14,16 +14,18 @@ import {
 } from '../validations/category.validation.ts'
 import { requireAuth } from '../../../shared/middlewares/auth.ts'
 import { requireOwnership, requirePermission } from '../../../shared/middlewares/authorize.ts'
+import { rateLimits } from '../../../shared/middlewares/limits.ts'
 import { handleValidation, validateId } from '../../../shared/middlewares/validate.ts'
 
 const categoryRouter = express.Router()
 
-categoryRouter.use(requireAuth)
+categoryRouter.use(rateLimits.categories, requireAuth)
 
 const owned = requireOwnership('Category', (id) => categoryModel.findById(id), { hasShared: true })
 
 categoryRouter.get(
     '/',
+    rateLimits['categories.list'],
     requirePermission('category:read'),
     validateListCategories,
     handleValidation,
@@ -31,6 +33,7 @@ categoryRouter.get(
 )
 categoryRouter.get(
     '/:id',
+    rateLimits['categories.read'],
     requirePermission('category:read'),
     validateId,
     handleValidation,
@@ -39,6 +42,7 @@ categoryRouter.get(
 )
 categoryRouter.post(
     '/',
+    rateLimits['categories.create'],
     requirePermission('category:create'),
     validateCreateCategory,
     handleValidation,
@@ -46,6 +50,7 @@ categoryRouter.post(
 )
 categoryRouter.patch(
     '/:id',
+    rateLimits['categories.update'],
     requirePermission('category:update'),
     validateId,
     handleValidation,
@@ -56,6 +61,7 @@ categoryRouter.patch(
 )
 categoryRouter.delete(
     '/:id',
+    rateLimits['categories.delete'],
     requirePermission('category:delete'),
     validateId,
     handleValidation,

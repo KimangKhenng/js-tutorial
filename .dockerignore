@@ -1,0 +1,6 @@
+# Only what the image needs is sent to Docker, so .env never gets in
+*
+!package.json
+!pnpm-lock.yaml
+!src
+**/.DS_Store

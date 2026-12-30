@@ -100,6 +100,15 @@ describe('login', () => {
         expect((await login(right).expect(401)).body).toEqual(refused)
     })
 
+    it('refuses more attempts after five failures, even with the right password', async () => {
+        await register()
+        const right = { email: 'jane@example.com', password: 'password123' }
+        for (let i = 0; i < 5; i++) await login({ ...right, password: 'password124' }).expect(401)
+
+        const res = await login(right).expect(429)
+        expect(res.body).toEqual({ error: 'Too many attempts.' })
+    })
+
     it('rejects a badly formed email', async () => {
         const res = await login({ email: 'not-an-email', password: 'password123' }).expect(400)
         expect(res.body.error).toBe('Invalid email address')

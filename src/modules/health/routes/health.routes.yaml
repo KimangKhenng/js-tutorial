@@ -25,3 +25,5 @@ paths:
                       message:
                         type: string
                         example: Server is healthy!
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
